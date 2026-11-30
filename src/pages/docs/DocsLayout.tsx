@@ -12,10 +12,10 @@ const nav: { to: string; label: string; icon: LucideIcon }[] = [
 export function DocsLayout() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-24 sm:px-6">
-      <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
+      <div className="lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-12">
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <p className="mb-3 hidden text-xs font-medium uppercase tracking-wider text-slate-500 lg:block">
-            使用文档
+          <p className="mb-3 hidden font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted lg:block">
+            Documentation
           </p>
           <nav className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
             {nav.map((item) => (
@@ -23,10 +23,10 @@ export function DocsLayout() {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
+                  `flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-blue-600/15 text-white ring-1 ring-inset ring-blue-500/30'
-                      : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                      ? 'border border-accent/35 bg-accent/12 text-accent'
+                      : 'border border-transparent text-muted hover:bg-subtle hover:text-fg'
                   }`
                 }
               >

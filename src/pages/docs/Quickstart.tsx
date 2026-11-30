@@ -46,7 +46,7 @@ export function Quickstart() {
           href="https://github.com/nimeng1222/wait-release/releases"
           target="_blank"
           rel="noreferrer"
-          className="text-blue-400 hover:text-blue-300"
+          className="text-accent underline-offset-4 hover:underline"
         >
           Releases
         </a>{' '}

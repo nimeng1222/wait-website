@@ -21,11 +21,11 @@ export function AgentGuide() {
       <DocH2>三步接入一台服务器</DocH2>
       <DocOl>
         <li>
-          <strong className="text-slate-100">面板创建节点并生成一次性 token：</strong>
+          <strong className="text-fg">面板创建节点并生成一次性 token：</strong>
           登录 wait-monitor 管理后台，在「服务器」页面点击「添加节点」创建记录，随后在对应节点行点击「安装脚本」并在确认弹窗中生成一次性明文 token 与安装命令（明文 token 仅在本次弹窗展示一次；再次点击会重置旧 token）。
         </li>
         <li>
-          <strong className="text-slate-100">被控机运行安装命令：</strong>
+          <strong className="text-fg">被控机运行安装命令：</strong>
           执行以下命令后，粘贴上一步获得的一次性 token 并回车（输入不回显）：
         </li>
       </DocOl>
@@ -41,7 +41,7 @@ export function AgentGuide() {
       </DocUl>
       <DocOl>
         <li>
-          <strong className="text-slate-100">验证上线：</strong>
+          <strong className="text-fg">验证上线：</strong>
           回到面板节点列表，节点状态变为「在线」即接入成功，数据秒级刷新。
         </li>
       </DocOl>
@@ -71,7 +71,7 @@ export function AgentGuide() {
           href="https://github.com/nimeng1222/wait-release/releases"
           target="_blank"
           rel="noreferrer"
-          className="text-blue-400 hover:text-blue-300"
+          className="text-accent underline-offset-4 hover:underline"
         >
           wait-agent Releases
         </a>{' '}

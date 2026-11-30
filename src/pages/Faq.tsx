@@ -19,7 +19,6 @@ const FAQS: { q: string; a: string }[] = [
     a: '按清单逐项检查：\n· 端口号：主控端口（默认 25774）是否在防火墙 / 安全组中放行；\n· token：节点 token 是否填写正确（在管理后台「服务器」页面点击「安装脚本」生成一次性 token）；\n· endpoint：`--endpoint` 地址是否正确、能否 `curl` 连通；\n· 网络：被控机到主控之间的网络连通性。\nAgent 内置指数退避重连，问题修复后会自动恢复上线，无需重装。',
   },
   {
-    // review-2026-11-30 P2-23: install-wait.sh menu does not have a port-change option; configure via WAIT_LISTEN
     q: '如何修改监听端口？',
     a: '通过环境变量 `WAIT_LISTEN` 修改，例如 `WAIT_LISTEN=0.0.0.0:25775`：\n· 脚本安装（systemd）：执行 `sudo systemctl edit wait-monitor`，在 `[Service]` 下添加 `Environment="WAIT_LISTEN=0.0.0.0:25775"`，保存后执行 `sudo systemctl daemon-reload && sudo systemctl restart wait-monitor`；\n· 二进制直启：启动时传入 `WAIT_LISTEN=0.0.0.0:25775 ./wait-monitor server`。\n注意同步更新防火墙 / 安全组放行规则，以及 Agent 配置中的 `AGENT_ENDPOINT` / `--endpoint` 地址。',
   },
@@ -28,18 +27,16 @@ const FAQS: { q: string; a: string }[] = [
     a: '这是预期行为：未设置 `WAIT_CORS_ALLOWLIST` 时，服务端拒绝所有跨域请求。\n需要跨域时，把允许的来源写入白名单，逗号分隔：\n`WAIT_CORS_ALLOWLIST="https://console.example.com,https://admin.example.com"`\n配置后重启服务生效。',
   },
   {
-    // review-2026-11-30 P2-23: WAIT_ENABLE_CLOUDFLARED requires "true" (not "1")
     q: '服务器没有公网 IP，怎么访问面板？',
     a: '使用内嵌的 Cloudflare Tunnel，无需单独安装 cloudflared：\n1. 在 Cloudflare Zero Trust 控制台创建 Tunnel，获取 token；\n2. 设置环境变量 `WAIT_ENABLE_CLOUDFLARED=true` 与 `WAIT_CLOUDFLARED_TOKEN=<你的token>`；\n3. 重启服务，通过 Cloudflare 分配的域名访问面板。',
   },
   {
-    // review-2026-11-30 P2-23: uninstall preserves /opt/wait-monitor/data automatically without prompting to delete
     q: '卸载后数据还在吗？',
     a: '在。卸载仅移除 systemd 服务与二进制文件，会自动保留数据目录 `/opt/wait-monitor/data`（含 SQLite 数据库），不会提示或自动删除数据，重新安装后可继续使用。\n如需彻底清理数据，请在卸载后手动执行 `sudo rm -rf /opt/wait-monitor/data`。',
   },
   {
     q: '支持哪些操作系统和架构？',
-    a: '服务端公开预编译包：Linux amd64 / arm64。\nAgent：Linux / Windows / macOS，资源占用极低。\n面板支持现代浏览器，提供中英双语与明暗两套主题。',
+    a: '服务端公开预编译包：Linux amd64 / arm64。\nAgent：Linux / Windows / macOS，资源占用极低。\n面板支持现代浏览器，提供中英双语以及黑曜精密 / 极简纸墨 / 深空雷达三套视觉主题。',
   },
   {
     q: '初始凭据文件会一直在吗？',
@@ -61,7 +58,7 @@ function renderInline(text: string) {
     p.length > 1 && p.startsWith('`') && p.endsWith('`') ? (
       <code
         key={i}
-        className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[12.5px] text-cyan-300"
+        className="rounded-md border border-line bg-subtle px-1.5 py-0.5 font-mono text-[12.5px] text-inline-code"
       >
         {p.slice(1, -1)}
       </code>
@@ -86,14 +83,17 @@ export function Faq() {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20 pt-24 sm:px-6">
       <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">常见问题</h1>
-        <p className="mt-3 text-[15px] text-slate-400">
+        <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+          FAQ
+        </span>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl">常见问题</h1>
+        <p className="mt-3 text-[15px] text-muted">
           安装、部署与使用中的高频问题。找不到答案？到{' '}
           <a
             href="https://github.com/nimeng1222/wait-release/issues"
             target="_blank"
             rel="noreferrer"
-            className="text-blue-400 hover:text-blue-300"
+            className="text-accent underline-offset-4 hover:underline"
           >
             GitHub Issues
           </a>{' '}
@@ -102,19 +102,19 @@ export function Faq() {
       </div>
 
       <div className="relative mt-8">
-        <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+        <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="搜索问题，如：端口、token、CORS…"
-          className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-blue-500/50 focus:bg-white/[0.07]"
+          className="w-full rounded-xl border border-line bg-card py-2.5 pl-10 pr-4 text-sm text-fg placeholder:text-muted outline-none transition-colors focus:border-accent"
         />
       </div>
 
       <div className="mt-6 space-y-3">
         {filtered.length === 0 && (
-          <p className="py-10 text-center text-sm text-slate-500">
+          <p className="py-10 text-center text-sm text-muted">
             没有匹配的问题，换个关键词试试。
           </p>
         )}
@@ -123,8 +123,8 @@ export function Faq() {
           return (
             <div
               key={f.idx}
-              className={`overflow-hidden rounded-xl border transition-colors ${
-                isOpen ? 'border-blue-500/30 bg-white/[0.06]' : 'border-white/10 bg-white/5'
+              className={`ws-card overflow-hidden rounded-2xl border transition-colors ${
+                isOpen ? 'border-accent/45 bg-card' : 'border-line bg-card/85'
               }`}
             >
               <button
@@ -132,13 +132,13 @@ export function Faq() {
                 onClick={() => setOpen(isOpen ? null : f.idx)}
                 className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
               >
-                <span className={`text-[15px] font-medium ${isOpen ? 'text-white' : 'text-slate-200'}`}>
+                <span className={`text-[15px] font-medium ${isOpen ? 'text-fg' : 'text-fg/85'}`}>
                   {f.q}
                 </span>
                 <ChevronDown
                   size={17}
-                  className={`shrink-0 text-slate-500 transition-transform duration-200 ${
-                    isOpen ? 'rotate-180 text-cyan-400' : ''
+                  className={`shrink-0 text-muted transition-transform duration-200 ${
+                    isOpen ? 'rotate-180 text-accent' : ''
                   }`}
                 />
               </button>
@@ -148,7 +148,7 @@ export function Faq() {
                 }`}
               >
                 <div className="overflow-hidden">
-                  <div className="space-y-2 px-5 pb-5 text-sm leading-7 text-slate-400">
+                  <div className="space-y-2 px-5 pb-5 text-sm leading-7 text-muted">
                     {f.a.split('\n').map((line, i) => (
                       <p key={i}>{renderInline(line)}</p>
                     ))}
