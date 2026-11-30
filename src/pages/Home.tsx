@@ -8,8 +8,8 @@ import {
   Feather,
   Package,
   Radar,
+  ShieldAlert,
   ShieldCheck,
-  Terminal,
   Wallet,
   Zap,
 } from 'lucide-react'
@@ -20,11 +20,13 @@ import { GithubIcon } from '@/components/GithubIcon'
 
 const INSTALL_CMD =
   'curl -fsSL https://raw.githubusercontent.com/nimeng1222/wait-release/v0.1.72/install-wait.sh -o install-wait.sh && sudo bash install-wait.sh'
+// review-2026-11-30 P2-23: pass token via stdin (--token-stdin) instead of ps-visible CLI argv
 const AGENT_CMD =
-  'curl -fsSL https://raw.githubusercontent.com/nimeng1222/wait-release/v0.1.72/install-agent.sh -o install-agent.sh && sudo bash install-agent.sh --endpoint "https://<主控地址>" --token "<节点token>"'
+  'curl -fsSL https://raw.githubusercontent.com/nimeng1222/wait-release/v0.1.72/install-agent.sh -o install-agent.sh && read -r -s WAIT_AGENT_TOKEN && printf \'%s\\n\' "$WAIT_AGENT_TOKEN" | sudo bash install-agent.sh --endpoint "https://<主控地址>" --token-stdin; unset WAIT_AGENT_TOKEN'
 
 const shot = (name: string) => `${import.meta.env.BASE_URL}screenshots/${name}`
 
+// review-2026-11-30 P2-23: replaced removed terminal feature card with synthetic monitoring & incident center
 const features: { icon: LucideIcon; title: string; desc: string }[] = [
   {
     icon: Activity,
@@ -32,14 +34,14 @@ const features: { icon: LucideIcon; title: string; desc: string }[] = [
     desc: '服务端主动推送，秒级刷新 CPU、内存、磁盘与流量，无需手动刷新页面。',
   },
   {
-    icon: Terminal,
-    title: '远程终端',
-    desc: '浏览器内直连服务器 Shell，支持断线重连与剪贴板，随时随地处理故障。',
+    icon: ShieldAlert,
+    title: '合成监控与事件中心',
+    desc: '支持 HTTP / TCP / DNS / TLS 与 OpenAI 模型探测、维护窗口和故障事件时间线，状态一目了然。',
   },
   {
     icon: BellRing,
-    title: '告警通知',
-    desc: '节点离线、负载过高、服务到期续费，异常发生第一时间推送提醒。',
+    title: '多渠道告警路由',
+    desc: '覆盖离线、负载、流量、到期与合成探测告警，支持按来源配置渠道链、失败回退与超时升级。',
   },
   {
     icon: Wallet,
@@ -89,7 +91,7 @@ export function Home() {
               </h1>
               <p className="mt-5 max-w-lg text-[15px] leading-7 text-slate-400">
                 wait-monitor 是轻量级自托管服务器监控系统：Go 单二进制服务端 +
-                低占用探针 Agent，实时监控、远程终端、告警通知、账单管理，一个面板全部搞定。
+                低占用探针 Agent，实时监控、合成监控与事件中心、多渠道告警路由、账单管理，一个面板全部搞定。
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
@@ -143,7 +145,7 @@ export function Home() {
             一个面板，管好所有服务器
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-[15px] leading-7 text-slate-400">
-            从监控到运维再到账单，覆盖个人与小型团队管理多台服务器的日常需求。
+            从监控到告警再到账单，覆盖个人与小型团队管理多台服务器的日常需求。
           </p>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((f) => (
@@ -193,10 +195,10 @@ export function Home() {
               </div>
               <p className="mt-3 text-sm leading-6 text-slate-400">
                 访问 <code className="rounded bg-white/10 px-1 py-0.5 font-mono text-xs text-cyan-300">http://&lt;服务器IP&gt;:25774</code>{' '}
-                登录面板（初始账号密码见安装输出），创建节点并复制节点 token。
+                登录面板（初始账号密码见数据目录凭据文件），新建节点后点击「安装脚本」确认生成一次性 token 与安装命令。
               </p>
               <div className="my-4 rounded-xl border border-dashed border-white/15 px-4 py-6 text-center text-sm text-slate-500">
-                面板 → 节点管理 → 新建节点 → 复制 token
+                管理后台 → 服务器 → 添加节点 → 点击「安装脚本」生成一次性 token
               </div>
             </div>
             <div className="min-w-0 rounded-xl border border-white/10 bg-ink-950/60 p-5">
@@ -207,7 +209,7 @@ export function Home() {
                 <h3 className="text-[15px] font-semibold text-white">安装 Agent</h3>
               </div>
               <p className="mt-3 text-sm leading-6 text-slate-400">
-                在被控机上运行安装脚本，填入主控地址与 token，数秒内即可在面板看到实时数据。
+                在被控机上运行安装脚本并按提示粘贴一次性 token（通过 stdin 传入，避免在进程命令行泄露），数秒内即可上线。
               </p>
               <CodeBlock code={AGENT_CMD} title="install-agent.sh" />
             </div>

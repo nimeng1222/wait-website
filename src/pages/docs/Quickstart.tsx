@@ -56,9 +56,14 @@ export function Quickstart() {
 
       <DocH2>初始账号密码</DocH2>
       <DocP>首次启动会自动生成随机管理员账号密码，存放位置：</DocP>
+      {/* review-2026-11-30 P2-23: clarify script path vs relative ./data/ path for direct binary runs */}
       <DocUl>
         <li>
-          脚本 / 二进制安装：<Code>/opt/wait-monitor/data/initial-admin-credentials.json</Code>
+          一键脚本安装：<Code>/opt/wait-monitor/data/initial-admin-credentials.json</Code>
+        </li>
+        <li>
+          直接运行二进制（<Code>./wait-monitor server</Code>）：位于当前工作目录下的{' '}
+          <Code>./data/initial-admin-credentials.json</Code>
         </li>
       </DocUl>
       <DocNote>

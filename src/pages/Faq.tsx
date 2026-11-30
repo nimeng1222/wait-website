@@ -16,23 +16,26 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Agent 一直离线，如何排查？',
-    a: '按清单逐项检查：\n· 端口号：主控端口（默认 25774）是否在防火墙 / 安全组中放行；\n· token：节点 token 是否填写正确（在面板创建节点后获得）；\n· endpoint：`--endpoint` 地址是否正确、能否 `curl` 连通；\n· 网络：被控机到主控之间的网络连通性。\nAgent 内置指数退避重连，问题修复后会自动恢复上线，无需重装。',
+    a: '按清单逐项检查：\n· 端口号：主控端口（默认 25774）是否在防火墙 / 安全组中放行；\n· token：节点 token 是否填写正确（在管理后台「服务器」页面点击「安装脚本」生成一次性 token）；\n· endpoint：`--endpoint` 地址是否正确、能否 `curl` 连通；\n· 网络：被控机到主控之间的网络连通性。\nAgent 内置指数退避重连，问题修复后会自动恢复上线，无需重装。',
   },
   {
+    // review-2026-11-30 P2-23: install-wait.sh menu does not have a port-change option; configure via WAIT_LISTEN
     q: '如何修改监听端口？',
-    a: '方式一：设置环境变量 `WAIT_LISTEN`，例如 `WAIT_LISTEN=0.0.0.0:25775`，然后重启服务。\n方式二：重新运行一键安装脚本，通过交互菜单调整。\n注意同步更新防火墙 / 安全组放行规则，以及 Agent 配置中的 `--endpoint` 地址。',
+    a: '通过环境变量 `WAIT_LISTEN` 修改，例如 `WAIT_LISTEN=0.0.0.0:25775`：\n· 脚本安装（systemd）：执行 `sudo systemctl edit wait-monitor`，在 `[Service]` 下添加 `Environment="WAIT_LISTEN=0.0.0.0:25775"`，保存后执行 `sudo systemctl daemon-reload && sudo systemctl restart wait-monitor`；\n· 二进制直启：启动时传入 `WAIT_LISTEN=0.0.0.0:25775 ./wait-monitor server`。\n注意同步更新防火墙 / 安全组放行规则，以及 Agent 配置中的 `AGENT_ENDPOINT` / `--endpoint` 地址。',
   },
   {
     q: '开启 CORS 后跨域请求全部被拒绝？',
     a: '这是预期行为：未设置 `WAIT_CORS_ALLOWLIST` 时，服务端拒绝所有跨域请求。\n需要跨域时，把允许的来源写入白名单，逗号分隔：\n`WAIT_CORS_ALLOWLIST="https://console.example.com,https://admin.example.com"`\n配置后重启服务生效。',
   },
   {
+    // review-2026-11-30 P2-23: WAIT_ENABLE_CLOUDFLARED requires "true" (not "1")
     q: '服务器没有公网 IP，怎么访问面板？',
-    a: '使用内嵌的 Cloudflare Tunnel，无需单独安装 cloudflared：\n1. 在 Cloudflare Zero Trust 控制台创建 Tunnel，获取 token；\n2. 设置环境变量 `WAIT_ENABLE_CLOUDFLARED=1` 与 `WAIT_CLOUDFLARED_TOKEN=<你的token>`；\n3. 重启服务，通过 Cloudflare 分配的域名访问面板。',
+    a: '使用内嵌的 Cloudflare Tunnel，无需单独安装 cloudflared：\n1. 在 Cloudflare Zero Trust 控制台创建 Tunnel，获取 token；\n2. 设置环境变量 `WAIT_ENABLE_CLOUDFLARED=true` 与 `WAIT_CLOUDFLARED_TOKEN=<你的token>`；\n3. 重启服务，通过 Cloudflare 分配的域名访问面板。',
   },
   {
+    // review-2026-11-30 P2-23: uninstall preserves /opt/wait-monitor/data automatically without prompting to delete
     q: '卸载后数据还在吗？',
-    a: '在。卸载默认保留数据目录 `/opt/wait-monitor/data`（含 SQLite 数据库），重新安装后数据可继续使用。\n卸载过程中脚本会提示是否删除数据目录，确认后才会清理；也可事后手动删除 `/opt/wait-monitor/data`。',
+    a: '在。卸载仅移除 systemd 服务与二进制文件，会自动保留数据目录 `/opt/wait-monitor/data`（含 SQLite 数据库），不会提示或自动删除数据，重新安装后可继续使用。\n如需彻底清理数据，请在卸载后手动执行 `sudo rm -rf /opt/wait-monitor/data`。',
   },
   {
     q: '支持哪些操作系统和架构？',

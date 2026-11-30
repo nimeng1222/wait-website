@@ -32,15 +32,18 @@ export function Maintenance() {
       </DocP>
 
       <DocH2>卸载</DocH2>
-      <DocP>在安装脚本的交互菜单中选择「卸载」。卸载行为：</DocP>
+      <DocP>在安装脚本的交互菜单中选择「卸载 wait-monitor」。卸载行为：</DocP>
+      {/* review-2026-11-30 P2-23: install-wait.sh preserves data dir without prompting to delete */}
       <DocUl>
         <li>
-          停止并移除 systemd 服务、删除程序文件；
+          停止并移除 systemd 服务、删除服务端二进制文件；
         </li>
         <li>
-          数据目录 <Code>/opt/wait-monitor/data</Code> 默认保留，重新安装后可继续使用；
+          数据目录 <Code>/opt/wait-monitor/data</Code> 会自动保留（脚本不会删除数据库文件），重新安装后可继续使用；
         </li>
-        <li>脚本会提示是否一并删除数据目录，确认后才彻底清理。</li>
+        <li>
+          如需彻底清理数据，请在卸载完成后手动执行 <Code>sudo rm -rf /opt/wait-monitor/data</Code>。
+        </li>
       </DocUl>
 
       <DocH2>日志查看</DocH2>
