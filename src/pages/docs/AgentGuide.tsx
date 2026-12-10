@@ -1,9 +1,8 @@
 import { CodeBlock } from '@/components/CodeBlock'
 import { Code, DocH1, DocH2, DocLead, DocNote, DocOl, DocP, DocTable, DocUl } from '@/components/doc'
+import { AGENT_INSTALL_CMD } from '@/config/release'
 
-// review-2026-11-30 P2-23: use --token-stdin consistent with the ps exposure warning and AdminClientsPage
-const AGENT_CMD =
-  'curl -fsSL https://raw.githubusercontent.com/nimeng1222/wait-release/v0.1.72/install-agent.sh -o install-agent.sh && read -r -s WAIT_AGENT_TOKEN && printf \'%s\\n\' "$WAIT_AGENT_TOKEN" | sudo bash install-agent.sh --endpoint "https://<主控地址>" --token-stdin; unset WAIT_AGENT_TOKEN'
+const AGENT_CMD = AGENT_INSTALL_CMD
 
 const ENV_FILE_CMDS = `sudoedit /opt/wait/wait-agent.env   # 编辑 AGENT_TOKEN 与 AGENT_ENDPOINT
 sudo chmod 600 /opt/wait/wait-agent.env

@@ -20,12 +20,10 @@ import { CodeBlock } from '@/components/CodeBlock'
 import { GithubIcon } from '@/components/GithubIcon'
 import { LiveDashboardPreview } from '@/components/LiveDashboardPreview'
 import { SITE_THEMES, useSiteTheme, type SiteTheme } from '@/theme'
+import { AGENT_INSTALL_CMD, SERVER_INSTALL_CMD } from '@/config/release'
 
-const INSTALL_CMD =
-  'curl -fsSL https://raw.githubusercontent.com/nimeng1222/wait-release/v0.1.72/install-wait.sh -o install-wait.sh && sudo bash install-wait.sh'
-// review-2026-11-30 P2-23: pass token via stdin (--token-stdin) instead of ps-visible CLI argv
-const AGENT_CMD =
-  'curl -fsSL https://raw.githubusercontent.com/nimeng1222/wait-release/v0.1.72/install-agent.sh -o install-agent.sh && read -r -s WAIT_AGENT_TOKEN && printf \'%s\\n\' "$WAIT_AGENT_TOKEN" | sudo bash install-agent.sh --endpoint "https://<主控地址>" --token-stdin; unset WAIT_AGENT_TOKEN'
+const INSTALL_CMD = SERVER_INSTALL_CMD
+const AGENT_CMD = AGENT_INSTALL_CMD
 
 const features: { icon: LucideIcon; title: string; desc: string }[] = [
   {
