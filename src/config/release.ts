@@ -1,7 +1,7 @@
 // review-2026-12-10: single source of truth for wait-release installer commands.
 // Bump RELEASE_VERSION in one place when cutting a new release.
 export const RELEASE_REPO = 'nimeng1222/wait-release'
-export const RELEASE_VERSION = 'v0.1.82'
+export const RELEASE_VERSION = 'v0.1.83'
 
 const RELEASE_RAW_BASE = `https://raw.githubusercontent.com/${RELEASE_REPO}/${RELEASE_VERSION}`
 
